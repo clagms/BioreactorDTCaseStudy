@@ -1,0 +1,10 @@
+FROM python:3.11-slim
+ARG TARGETARCH
+WORKDIR /app
+COPY requirements-server.txt ./
+RUN pip install --no-cache-dir -r requirements-server.txt
+COPY bioreactor/ ./bioreactor/
+COPY plant/bin/bioreactor-linux-${TARGETARCH}.so /app/plant/bioreactor.so
+ENV BIOREACTOR_PLANT_MODULE=/app/plant/bioreactor.so
+USER 10001
+ENTRYPOINT ["python", "-m", "bioreactor.server"]
