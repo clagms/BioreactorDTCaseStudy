@@ -9,6 +9,32 @@ The plant executable is the virtual reference system. The model description is p
 - [Instructor setup and distribution](docs/instructor.md)
 - [Getting-started notebook](BioreactorDTCaseStudy.ipynb)
 
+## Inside the reactor
+
+![Cutaway of a moving-bed biofilm reactor. Wastewater enters at the left and leaves through a screen at the right. A blower feeds bubbles through a floor diffuser. A magnified carrier shows biofilm on its inner surfaces.](docs/figures/mbbr-cutaway.png)
+
+The blower supplies air to the diffuser. As bubbles rise, some oxygen dissolves in the water. Microorganisms on the moving carriers use that oxygen to oxidize ammonia. The outlet screen lets treated water leave and keeps the carriers in the tank.
+
+## How feedback changes aeration
+
+```mermaid
+flowchart LR
+    A["Ammonia target<br/>0.20 mg N/L"] --> O["Outer PI<br/>Ammonia loop"]
+    O -->|"DO target"| I["Inner PI<br/>Oxygen loop"]
+    I -->|"Blower command"| P["Simulated reactor"]
+    F["Influent flow and ammonia"] --> P
+    P -->|"Effluent ammonia"| O
+    P -->|"Dissolved oxygen"| I
+```
+
+In this cascade, the outer loop uses the ammonia measurement to request more or less dissolved oxygen. The inner loop uses the measured DO to set the blower command. The plant API exposes both measurements and simulation time. Biofilm thickness and active biomass are internal states that influence how the reactor responds over longer periods.
+
+## What overload looks like
+
+![Three simulated traces compare effluent ammonia, dissolved oxygen, and blower command. During overload, the blower reaches 100 percent, oxygen stays below its target, and effluent ammonia rises sharply.](docs/figures/mbbr-blower-overload.png)
+
+In this 80-hour simulation, the blower has enough capacity for DO to follow its target after the moderate load step. During the higher load, the blower reaches 100%, DO stays below its target, and ammonia builds up. Run the short feedback experiment in the [notebook](BioreactorDTCaseStudy.ipynb) to see how changing the influent changes the response.
+
 ## Run locally
 
 Use CPython 3.11 from the repository root. Direct execution supports Windows x64 and Linux x64 or ARM64 with glibc, such as Debian 12. On macOS, use the Docker stack.
